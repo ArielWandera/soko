@@ -12,7 +12,8 @@
 #   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
 #   PESAPAL_CONSUMER_KEY, PESAPAL_CONSUMER_SECRET, PESAPAL_ENV,
 #   AT_USERNAME, AT_API_KEY, AT_SENDER_ID,
-#   SENDGRID_API_KEY, SENDGRID_FROM_EMAIL
+#   SENDGRID_API_KEY, SENDGRID_FROM_EMAIL,
+#   BOT_SECRET
 resource "aws_secretsmanager_secret" "platform" {
   name                    = "soko/platform"
   description             = "All Soko core platform secrets"
