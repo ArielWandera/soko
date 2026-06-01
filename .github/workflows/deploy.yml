@@ -52,7 +52,7 @@ jobs:
             docker image prune -f
 
             echo "=== Verifying health ==="
-            sleep 15
+            sleep 90
             for port in 8001 8002 8003 8004 8005 8007 8008 8009 8080; do
               status=$(curl -sf --max-time 5 http://localhost:${port}/health | jq -r '.status' 2>/dev/null || echo "unreachable")
               echo "Service :${port} -> ${status}"

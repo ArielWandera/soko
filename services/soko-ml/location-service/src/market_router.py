@@ -19,7 +19,7 @@ from .sell_signal import derive_signal
 log = logging.getLogger(__name__)
 
 POSTGRES_DSN     = os.getenv("POSTGRES_DSN", "postgresql://soko_ml:changeme@soko-ml-db:5432/soko_ml_db")
-PRICE_SERVICE_URL = os.getenv("PRICE_SERVICE_URL", "http://ml-gateway-service:8080")
+PRICE_SERVICE_URL = os.getenv("PRICE_SERVICE_URL", "http://ml-gateway-service:8000")
 DEFAULT_MAX_KM   = float(os.getenv("DEFAULT_MAX_DISTANCE_KM", "150"))
 
 _pool: Optional[asyncpg.Pool] = None
