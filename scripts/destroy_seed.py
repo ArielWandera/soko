@@ -143,10 +143,36 @@ def destroy_user_profiles(all_user_ids: list[str]) -> None:
          f"DELETE FROM user_profiles   WHERE id          IN ({lit});")
 
 
+def destroy_notifications(all_user_ids: list[str]) -> None:
+    if not all_user_ids:
+        return
+    print("  notifications ...")
+    lit = ids_literal(all_user_ids)
+    psql("notification_db", "notification_user", "notification_db",
+         f"DELETE FROM notifications WHERE user_id IN ({lit});")
+
+
 def destroy_auth_credentials() -> None:
     print("  auth credentials (@sokodev.ug accounts) ...")
     psql("auth_db", "auth_user", "auth_db",
          "DELETE FROM auth_credentials WHERE email LIKE '%@sokodev.ug';")
+
+
+def flush_api_caches() -> None:
+    """Flush Redis caches for produce (db 0) and blog (db 1) services.
+    Both services cache API responses in Redis; without this flush, deleted
+    seed data keeps appearing until TTL expiry (up to 10 min).
+    """
+    print("  Redis API caches (produce db0, blog db1) ...")
+    for db in (0, 1):
+        cmd = [
+            "docker", "compose", "-f", "docker-compose.yml",
+            "exec", "-T", "redis",
+            "redis-cli", "-n", str(db), "FLUSHDB",
+        ]
+        result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        if result.returncode != 0 and result.stderr.strip():
+            print(f"    WARN (redis db{db}): {result.stderr.strip()[:120]}")
 
 
 def reset_ml_feature_store() -> None:
@@ -193,10 +219,12 @@ def main() -> None:
     destroy_product_reviews(buyer_ids)
     destroy_listings(farmer_ids)
     destroy_messages(all_ids)
+    destroy_notifications(all_ids)
     destroy_payments(order_ids)
     destroy_orders(buyer_ids)
     destroy_user_profiles(all_ids)
     destroy_auth_credentials()
+    flush_api_caches()
     reset_ml_feature_store()
 
     MANIFEST.unlink(missing_ok=True)
